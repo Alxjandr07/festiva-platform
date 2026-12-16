@@ -18,6 +18,29 @@ El alcance completo (modelo de datos, endpoints, claves de Redis y plan por part
 
 Maven no hace falta instalarlo: cada servicio trae su propio `mvnw` (desde la Parte 2).
 
+## Arranque rápido
+
+Con Docker Desktop encendido, en PowerShell desde `festiva-platform\infra`. La primera vez se crea `.env` y
+se cambian sus contraseñas (si `.env` ya existe, saltar este paso):
+
+```powershell
+copy .env.example .env
+```
+
+```powershell
+docker compose up -d --build --wait
+```
+
+Abrir <http://localhost:8080>. La primera vez tarda varios minutos, porque descarga y compila todo.
+
+Para exponer, seguir [`demo/guion.md`](demo/guion.md). Las secciones siguientes explican cada parte por separado.
+
+Para apagar sin borrar los datos:
+
+```powershell
+docker compose stop
+```
+
 ## Parte 1 · Levantar la infraestructura
 
 ```bash
@@ -287,6 +310,26 @@ cliente `...006`. `-ExecutionPolicy Bypass` vale solo para esa ejecución; no ca
 | Redis | Pagos | Todas las consultas, sin caché |
 | api-gateway | Todo por `localhost:8080` | Los servicios, por 8081 y 8085 |
 
+## Parte 6 · Pantalla, medición y guion
+
+La pantalla está en <http://localhost:8080>. Muestra de dónde vino cada dato (`HIT` o `MISS`), cuánto tardó y
+qué pieza falta cuando algo falla. **Repetir el último** envía otra vez el mismo pago para ver que no se cobra
+dos veces.
+
+Para comparar Redis con PostgreSQL, desde `festiva-platform`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File demo\medir-cache.ps1
+```
+
+| Consulta (mediana de 20) | PostgreSQL | Redis |
+|---|---|---|
+| Cliente | 5,11 ms | 1,31 ms |
+| Facturas | 6,88 ms | 2,03 ms |
+| Saldo | 5,83 ms | 1,31 ms |
+
+Es el tiempo dentro del servicio, con pocos datos y todo en la misma computadora.
+
 ## Problemas frecuentes
 
 | Problema | Solución |
@@ -295,6 +338,10 @@ cliente `...006`. `-ExecutionPolicy Bypass` vale solo para esa ejecución; no ca
 | `port is already allocated` en 5433 o 6379 | Otro programa usa ese puerto. Cambiar el número de la izquierda en `ports` |
 | El script falla con `\r: command not found` | El archivo `.sh` tiene fin de línea de Windows. El `.gitattributes` lo evita; si pasa, en VS Code cambiar "CRLF" a "LF" abajo a la derecha y guardar |
 | `Falta la variable IDENTITY_DB_PASSWORD` | No se creó `infra/.env` o está vacío |
+| La primera consulta tarda 2 o 3 segundos | Java está cargando. Hacer una consulta antes de exponer |
+| `la ejecución de scripts está deshabilitada` | Ejecutar el script con `powershell -ExecutionPolicy Bypass -File ...`, como está escrito arriba |
+| Docker no arranca y WSL da `REGDB_E_CLASSNOTREG` | La instalación de WSL está dañada. Instalar el `.msi` oficial de WSL y reiniciar |
+| Cambié `.env` y los servicios ya no entran a la base | Las contraseñas se crean una sola vez, con el volumen. Volver a la anterior o ejecutar `docker compose down -v` (borra los datos de prueba) |
 
 ## Estructura
 
@@ -302,10 +349,12 @@ cliente `...006`. `-ExecutionPolicy Bypass` vale solo para esa ejecución; no ca
 festiva-platform/
 ├── docs/alcance.md             definición del apartado
 ├── infra/
-│   ├── docker-compose.yml      postgres + redis (los servicios se agregan en las partes 2-5)
+│   ├── docker-compose.yml      las cinco piezas
 │   ├── .env.example            variables sin valores reales
 │   └── postgres/init/
 │       └── 01-crear-bases.sh   crea identity_db y payment_db con su usuario
 ├── services/                   identity-service y payment-service (partes 2-4)
-└── gateway/                    api-gateway (parte 5)
+├── gateway/                    api-gateway y la pantalla (partes 5-6)
+├── demo/                       guion, scripts y evidencias
+└── specs/001-estado-cuenta/    especificación, plan y tareas de Spec Kit
 ```

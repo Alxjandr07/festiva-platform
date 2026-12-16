@@ -186,9 +186,9 @@ caché y fallas entre servicios.
 
 ### Implementation for User Story 6
 
-- [ ] T051 [US6] Crear `gateway/api-gateway/src/main/resources/static/index.html` con búsqueda, estado de cuenta, pago, origen `HIT` o `MISS` y tiempo; insertar los datos como texto, no como HTML
-- [ ] T052 [US6] Mostrar los errores 429 y 503 sin bloquear las demás funciones, y mantener la misma clave al reintentar un pago, en `gateway/api-gateway/src/main/resources/static/index.html`
-- [ ] T053 [US6] Recorrer la pantalla en el navegador con todo encendido y con una pieza apagada, y guardar capturas en `demo/evidencias/`
+- [x] T051 [US6] Crear `gateway/api-gateway/src/main/resources/static/index.html` con búsqueda, estado de cuenta, pago, origen `HIT` o `MISS` y tiempo; insertar los datos como texto, no como HTML
+- [x] T052 [US6] Mostrar los errores 429 y 503 sin bloquear las demás funciones, y mantener la misma clave al reintentar un pago, en `gateway/api-gateway/src/main/resources/static/index.html`
+- [x] T053 [US6] Recorrer la pantalla en el navegador con todo encendido y con una pieza apagada, y guardar capturas en `demo/evidencias/`
 
 **Checkpoint**: el flujo completo se muestra en menos de 5 minutos.
 
@@ -196,11 +196,11 @@ caché y fallas entre servicios.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T054 [P] Escribir `demo/guion.md`: pasos, resultado esperado, qué explicar y espacio para la evidencia
-- [ ] T055 [P] Crear `demo/medir-cache.ps1` para comparar la mediana de 20 consultas con y sin caché, y guardar el resultado en `demo/evidencias/`
-- [ ] T056 Actualizar `README.md` con el arranque completo y los problemas encontrados
+- [x] T054 [P] Escribir `demo/guion.md`: pasos, resultado esperado, qué explicar y espacio para la evidencia
+- [x] T055 [P] Crear `demo/medir-cache.ps1` para comparar la mediana de 20 consultas con y sin caché, y guardar el resultado en `demo/evidencias/`
+- [x] T056 Actualizar `README.md` con el arranque completo y los problemas encontrados
 - [ ] T057 Recorrer `specs/001-estado-cuenta/quickstart.md` desde cero, con volúmenes nuevos, en la PC de otro integrante
-- [ ] T058 Comprobar con una búsqueda en el repositorio que no haya contraseñas fuera de `infra/.env`
+- [x] T058 Comprobar con una búsqueda en el repositorio que no haya contraseñas fuera de `infra/.env`
 - [ ] T059 Ensayar `demo/guion.md`: cada integrante explica la tabla de fallas sin leerla
 
 ---

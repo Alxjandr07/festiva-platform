@@ -42,7 +42,7 @@ public class Factura {
             throw rechazo("FACTURA_PAGADA", "La factura ya está pagada");
         }
         if (monto > saldo) {
-            throw rechazo("SUPERA_SALDO", "El pago supera el saldo de la factura (" + saldo + " centavos)");
+            throw rechazo("SUPERA_SALDO", "El pago supera el saldo de la factura");
         }
         estado = monto == saldo ? EstadoFactura.PAGADA : EstadoFactura.PAGADA_PARCIAL;
     }
