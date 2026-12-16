@@ -31,7 +31,8 @@ copy .env.example .env
 docker compose up -d --build --wait
 ```
 
-Abrir <http://localhost:8080>. La primera vez tarda varios minutos, porque descarga y compila todo.
+Abrir <http://localhost:8080>. La primera vez descarga y compila todo: tardó casi
+3 minutos en una PC que ya tenía parte de las descargas, y puede tardar más en otra.
 
 Para exponer, seguir [`demo/guion.md`](demo/guion.md). Las secciones siguientes explican cada parte por separado.
 
