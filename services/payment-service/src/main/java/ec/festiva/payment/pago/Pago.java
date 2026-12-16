@@ -3,8 +3,11 @@ package ec.festiva.payment.pago;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 /** Fila de la tabla pago. */
@@ -12,6 +15,7 @@ import java.util.UUID;
 public class Pago {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     private UUID facturaId;
     private long montoCentavos;
@@ -22,6 +26,14 @@ public class Pago {
 
     protected Pago() {
         // lo necesita JPA
+    }
+
+    public Pago(UUID facturaId, long montoCentavos, MetodoPago metodo, String claveIdempotencia) {
+        this.facturaId = facturaId;
+        this.montoCentavos = montoCentavos;
+        this.metodo = metodo;
+        this.claveIdempotencia = claveIdempotencia;
+        this.pagadoEn = Instant.now().truncatedTo(ChronoUnit.MICROS);   // precisión de PostgreSQL
     }
 
     public UUID getId() {

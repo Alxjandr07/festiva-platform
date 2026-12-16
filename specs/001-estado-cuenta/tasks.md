@@ -119,14 +119,14 @@ caché y fallas entre servicios.
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] Crear `ClienteHttp.java` en `PAY/estadocuenta/` con `RestClient`, 1 s para conectar y 3 s para leer, conservando el 404 y la `pieza` del 503
-- [ ] T032 [US3] Implementar `EstadoCuentaService.java` y `EstadoCuentaRespuesta.java` en `PAY/estadocuenta/`, pidiendo primero el cliente (depende de T031)
-- [ ] T033 [US3] Implementar el GET en `PAY/estadocuenta/EstadoCuentaController.java`, con `HIT` solo si las tres partes lo son (depende de T032)
+- [x] T031 [US3] Crear `ClienteHttp.java` en `PAY/estadocuenta/` con `RestClient`, 1 s para conectar y 3 s para leer, conservando el 404 y la `pieza` del 503
+- [x] T032 [US3] Implementar `EstadoCuentaService.java` y `EstadoCuentaRespuesta.java` en `PAY/estadocuenta/`, pidiendo primero el cliente (depende de T031)
+- [x] T033 [US3] Implementar el GET en `PAY/estadocuenta/EstadoCuentaController.java`, con `HIT` solo si las tres partes lo son (depende de T032)
 
 ### Tests for User Story 3
 
-- [ ] T034 [US3] Probar respuesta correcta, 404, 503 y espera agotada en `ClienteHttpTest.java` con un servidor simulado
-- [ ] T035 [US3] Apagar `identity-service` y comprobar que el estado de cuenta falla en menos de 5 s mientras facturas y saldo siguen; documentarlo en `README.md`
+- [x] T034 [US3] Probar respuesta correcta, 404, 503 y espera agotada en `ClienteHttpTest.java` con un servidor simulado
+- [x] T035 [US3] Apagar `identity-service` y comprobar que el estado de cuenta falla en menos de 5 s mientras facturas y saldo siguen; documentarlo en `README.md`
 
 **Checkpoint**: se ve a un servicio depender del otro.
 
@@ -142,17 +142,17 @@ caché y fallas entre servicios.
 
 > Estas pruebas cubren el dinero: escribirlas primero y ver que fallan.
 
-- [ ] T036 [P] [US4] Probar pago parcial, total, excedido, anulada y ya pagada en `PagoServiceTest.java`
-- [ ] T037 [P] [US4] Probar la misma clave 10 veces, clave con otros datos, dos pagos simultáneos y borrado de caché en `PagoApiIT.java` con Testcontainers
+- [x] T036 [P] [US4] Probar pago parcial, total, excedido, anulada y ya pagada en `PagoServiceTest.java`
+- [x] T037 [P] [US4] Probar la misma clave 10 veces, clave con otros datos, dos pagos simultáneos y borrado de caché en `PagoApiIT.java` con Testcontainers
 
 ### Implementation for User Story 4
 
-- [ ] T038 [P] [US4] Agregar a `PAY/cache/CacheRedis.java` las operaciones estrictas, que fallan si Redis no responde: leer `idem:{clave}` y borrar las claves del cliente
-- [ ] T039 [P] [US4] Agregar la búsqueda con bloqueo `PESSIMISTIC_WRITE` en `PAY/factura/FacturaRepository.java`
-- [ ] T040 [P] [US4] Crear `SolicitudPago.java` y `PagoRespuesta.java` en `PAY/pago/` con las validaciones de data-model.md: `pago.monto_centavos`, `pago.metodo`
-- [ ] T041 [US4] Implementar los seis pasos del pago de plan.md en `PAY/pago/PagoService.java` (depende de T038 a T040)
-- [ ] T042 [US4] Implementar el POST en `PAY/pago/PagoController.java` con `Idempotency-Key` obligatoria y los códigos 200, 201, 404, 409 y 422; validar la clave con data-model.md: `pago.clave_idempotencia` (depende de T041)
-- [ ] T043 [US4] Ejecutar T036 y T037, comprobar que sin Redis el pago se rechaza y nada cambia, y documentarlo en `README.md`
+- [x] T038 [P] [US4] Agregar a `PAY/cache/CacheRedis.java` las operaciones estrictas, que fallan si Redis no responde: leer `idem:{clave}` y borrar las claves del cliente
+- [x] T039 [P] [US4] Agregar la búsqueda con bloqueo `PESSIMISTIC_WRITE` en `PAY/factura/FacturaRepository.java`
+- [x] T040 [P] [US4] Crear `SolicitudPago.java` y `PagoRespuesta.java` en `PAY/pago/` con las validaciones de data-model.md: `pago.monto_centavos`, `pago.metodo`
+- [x] T041 [US4] Implementar los seis pasos del pago de plan.md en `PAY/pago/PagoService.java` (depende de T038 a T040)
+- [x] T042 [US4] Implementar el POST en `PAY/pago/PagoController.java` con `Idempotency-Key` obligatoria y los códigos 200, 201, 404, 409 y 422; validar la clave con data-model.md: `pago.clave_idempotencia` (depende de T041)
+- [x] T043 [US4] Ejecutar T036 y T037, comprobar que sin Redis el pago se rechaza y nada cambia, y documentarlo en `README.md`
 
 **Checkpoint**: la Parte 4 está completa.
 

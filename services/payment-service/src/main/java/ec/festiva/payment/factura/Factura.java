@@ -1,5 +1,6 @@
 package ec.festiva.payment.factura;
 
+import ec.festiva.payment.error.ReglaException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -8,6 +9,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.springframework.http.HttpStatus;
 
 /** Fila de la tabla factura. clienteId es solo una referencia: el cliente está en identity-service. */
 @Entity
@@ -28,6 +30,25 @@ public class Factura {
 
     protected Factura() {
         // lo necesita JPA
+    }
+
+    /** Comprueba que el pago se pueda hacer y cambia el estado. Debe llamarse con la factura bloqueada. */
+    public void aplicarPago(long pagadoAntes, long monto) {
+        if (estado == EstadoFactura.ANULADA) {
+            throw rechazo("FACTURA_ANULADA", "La factura está anulada y no admite pagos");
+        }
+        long saldo = totalCentavos - pagadoAntes;
+        if (saldo <= 0) {
+            throw rechazo("FACTURA_PAGADA", "La factura ya está pagada");
+        }
+        if (monto > saldo) {
+            throw rechazo("SUPERA_SALDO", "El pago supera el saldo de la factura (" + saldo + " centavos)");
+        }
+        estado = monto == saldo ? EstadoFactura.PAGADA : EstadoFactura.PAGADA_PARCIAL;
+    }
+
+    private static ReglaException rechazo(String codigo, String mensaje) {
+        return new ReglaException(HttpStatus.UNPROCESSABLE_ENTITY, codigo, mensaje);
     }
 
     public UUID getId() {

@@ -61,6 +61,7 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      IDENTITY_URL: http://identity-service:8080        # para armar el estado de cuenta
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     ports: ["8085:8080"]                                # desde tu PC: localhost:8085

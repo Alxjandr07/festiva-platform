@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.TransactionException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -19,6 +20,17 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class ManejadorErrores extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);
+
+    @ExceptionHandler
+    ResponseEntity<Object> regla(ReglaException e) {
+        return error(e.getEstado(), e.getCodigo(), e.getMessage(), null);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> piezaApagada(PiezaNoDisponibleException e) {
+        log.warn("{} no responde: {}", e.getPieza(), e.getMessage());
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "PIEZA_NO_DISPONIBLE", e.getMessage(), e.getPieza());
+    }
 
     @ExceptionHandler({DataAccessException.class, TransactionException.class})
     ResponseEntity<Object> base(Exception e) {
@@ -40,6 +52,9 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object cuerpo,
             HttpHeaders cabeceras, HttpStatusCode estado, WebRequest solicitud) {
+        if (e instanceof MissingRequestHeaderException falta) {
+            return error(estado, "FALTA_CABECERA", "Falta la cabecera " + falta.getHeaderName(), null);
+        }
         return switch (estado.value()) {
             case 404 -> error(estado, "RUTA_NO_ENCONTRADA", "La ruta no existe", null);
             case 405 -> error(estado, "METODO_NO_PERMITIDO", "La ruta no admite ese método", null);

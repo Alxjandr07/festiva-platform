@@ -172,6 +172,76 @@ docker compose start identity-service
 | PostgreSQL apagado, dato en caché | `200` con `HIT` |
 | PostgreSQL apagado, dato sin caché | `503` en 2,0 s, `"pieza":"postgres"` |
 
+## Parte 4 · Estado de cuenta y pagos
+
+### Estado de cuenta: un servicio le pregunta al otro
+
+```powershell
+curl.exe -i "http://localhost:8085/api/v1/clientes/c0000000-0000-4000-8000-000000000008/estado-cuenta"
+```
+
+payment-service pone las facturas y el saldo, y le pide el cliente a identity-service por HTTP. El campo
+`origenes` dice de dónde vino cada parte. La primera consulta después de encender puede tardar unos
+3 segundos; conviene hacer una antes de exponer.
+
+Con identity-service apagado, el estado de cuenta falla, pero las facturas y los pagos siguen:
+
+```powershell
+docker compose stop identity-service
+```
+
+```json
+{"codigo":"PIEZA_NO_DISPONIBLE","mensaje":"El servicio de clientes no está disponible","pieza":"identity-service"}
+```
+
+```powershell
+docker compose start identity-service
+```
+
+### Registrar un pago de $20,00
+
+```powershell
+$pago = @{ facturaId = 'f0000000-0000-4000-8000-000000000016'; montoCentavos = 2000; metodo = 'TARJETA' } | ConvertTo-Json
+```
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8085/api/v1/pagos" -Headers @{ 'Idempotency-Key' = 'pago-1' } -ContentType 'application/json' -Body $pago
+```
+
+Consultar el saldo antes y después: el siguiente llega con `MISS` y $20,00 menos. Al repetir el pago con
+la misma clave se devuelve el mismo `id` y no se cobra otra vez. Para otro pago, usar otra clave.
+
+| Respuesta | Cuándo |
+|---|---|
+| `201` | Pago registrado |
+| `200` | Repetición: se devuelve el pago original |
+| `400` | Monto inválido o falta `Idempotency-Key` |
+| `404` | La factura no existe |
+| `409` | La clave ya se usó con otros datos |
+| `422` | Supera el saldo, o la factura está anulada o pagada |
+| `503` | Falta una pieza; el campo `pieza` dice cuál |
+
+### Resultados medidos (2026-12-15)
+
+| Prueba | Resultado |
+|---|---|
+| identity-service apagado | Estado de cuenta `503` en 2,8 s o menos; facturas y pagos siguen |
+| Redis apagado | Pago rechazado con `503` y nada cambia; las consultas siguen |
+| PostgreSQL apagado | Pago `503` en 2,0 s; el estado de cuenta en caché sigue |
+| 10 solicitudes a la vez con la misma clave | Un solo pago |
+| 8 pagos de $200 a la vez sobre $620 | Se aceptan 3 |
+| La misma prueba **sin** bloquear la factura | Cobró $1.000 de $620: por eso existe el bloqueo |
+
+Para volver a los datos iniciales (borra **todos** los datos locales de Festiva):
+
+```powershell
+docker compose down -v
+```
+
+```powershell
+docker compose up -d --wait
+```
+
 ## Problemas frecuentes
 
 | Problema | Solución |

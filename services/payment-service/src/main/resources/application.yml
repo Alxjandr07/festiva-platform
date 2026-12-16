@@ -27,6 +27,13 @@ spring:
       connect-timeout: 500ms
       timeout: 500ms
 
+  jackson:
+    deserialization:
+      accept-float-as-int: false # 10.5 centavos se rechaza en lugar de convertirse en 10
+
+festiva:
+  identity-url: ${IDENTITY_URL:http://localhost:8081}
+
 management:
   endpoint:
     health:

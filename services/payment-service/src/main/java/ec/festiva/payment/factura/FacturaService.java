@@ -22,13 +22,21 @@ public class FacturaService {
         this.cache = cache;
     }
 
+    public static String claveFacturas(UUID clienteId) {
+        return "cache:facturas:" + clienteId;
+    }
+
+    public static String claveSaldo(UUID clienteId) {
+        return "cache:saldo:" + clienteId;
+    }
+
     public Resultado<List<FacturaRespuesta>> facturas(UUID clienteId) {
-        return cache.obtener("cache:facturas:" + clienteId, TTL_FACTURAS, new TypeReference<>() { },
+        return cache.obtener(claveFacturas(clienteId), TTL_FACTURAS, new TypeReference<>() { },
                 () -> leerFacturas(clienteId));
     }
 
     public Resultado<SaldoRespuesta> saldo(UUID clienteId) {
-        return cache.obtener("cache:saldo:" + clienteId, TTL_SALDO, new TypeReference<>() { },
+        return cache.obtener(claveSaldo(clienteId), TTL_SALDO, new TypeReference<>() { },
                 () -> SaldoRespuesta.calcular(clienteId, leerFacturas(clienteId)));
     }
 
