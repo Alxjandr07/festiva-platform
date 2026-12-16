@@ -50,7 +50,7 @@ docker compose exec postgres psql -U identity_user -d payment_db -c "select 1"
 ### Comprobar Redis
 
 ```bash
-docker compose exec redis redis-cli -a <REDIS_PASSWORD> --no-auth-warning ping   # PONG
+docker compose exec redis sh -c 'redis-cli -a $REDIS_PASSWORD --no-auth-warning ping'   # PONG
 ```
 
 ## Problemas frecuentes

@@ -1,3 +1,4 @@
 # Los scripts de shell deben tener fin de línea LF aunque se clone en Windows;
 # con CRLF, el contenedor de PostgreSQL no puede ejecutar el script de inicio.
 *.sh text eol=lf
+mvnw text eol=lf

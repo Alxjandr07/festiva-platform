@@ -33,10 +33,10 @@ caché y fallas entre servicios.
 
 **Purpose**: tener PostgreSQL y Redis funcionando en la PC
 
-- [ ] T001 Crear `infra/.env` desde `infra/.env.example` con contraseñas propias y comprobar con `git check-ignore` que Git lo ignora
-- [ ] T002 Agregar `REDIS_PASSWORD` al entorno de `redis` y `restart: unless-stopped` a ambos servicios en `infra/docker-compose.yml`
-- [ ] T003 [P] Agregar `mvnw text eol=lf` en `.gitattributes`
-- [ ] T004 Levantar `infra/docker-compose.yml` y comprobar, con los comandos de `README.md`, las dos bases, el acceso denegado entre usuarios y el `PONG` de Redis
+- [x] T001 Crear `infra/.env` desde `infra/.env.example` con contraseñas propias y comprobar con `git check-ignore` que Git lo ignora
+- [x] T002 Agregar `REDIS_PASSWORD` al entorno de `redis` y `restart: unless-stopped` a ambos servicios en `infra/docker-compose.yml`
+- [x] T003 [P] Agregar `mvnw text eol=lf` en `.gitattributes`
+- [x] T004 Levantar `infra/docker-compose.yml` y comprobar, con los comandos de `README.md`, las dos bases, el acceso denegado entre usuarios y el `PONG` de Redis
 
 **Checkpoint**: `postgres` y `redis` en *healthy*, y cada usuario entra solo a su base.
 
