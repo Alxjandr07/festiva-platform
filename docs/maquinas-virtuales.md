@@ -7,7 +7,7 @@ Esta versión reparte las mismas piezas en tres máquinas. La versión con Docke
 |---|---|---|---|---|
 | `festiva-datos` | PostgreSQL | 192.168.56.10 | 2048 MB | 1 |
 | `festiva-cache` | Redis | 192.168.56.20 | 1024 MB | 1 |
-| `festiva-servicios` | Gateway, identity-service y payment-service | 192.168.56.50 | 4096 MB | 2 |
+| `festiva-servicios` | Gateway, identity-service y payment-service | 192.168.56.50 | 3072 MB | 1 |
 
 ```text
 Windows (navegador) ──→ servicios (gateway :8080 → clientes y facturación)
@@ -23,7 +23,8 @@ Con 16 GB de RAM conviene cerrar Docker Desktop mientras las tres estén encendi
 
 1. **Nueva**. Nombre: `festiva-datos`. Imagen ISO: `ubuntu-26.04.1-live-server-amd64.iso`.
 2. No usar la instalación desatendida: desmarcar esa opción.
-3. Memoria 4096 MB, 2 CPU y disco de 25 GB (solo ocupa lo que se usa).
+3. Memoria 4096 MB, **1 CPU** y disco de 25 GB (solo ocupa lo que se usa). Con 2 CPU, en una PC que también
+   tiene Docker Desktop, la máquina se congelaba por momentos.
 4. Antes de encenderla, en **Configuración > Red**:
    - **Adaptador 1**: NAT (da Internet).
    - **Adaptador 2**: habilitarlo y elegir **Adaptador solo-anfitrión**, `VirtualBox Host-Only Ethernet Adapter`.
@@ -113,7 +114,8 @@ docker compose up -d --wait
 
 En `festiva-servicios` la primera vez tarda varios minutos, porque descarga y compila los tres programas.
 
-Abrir en Windows: <http://192.168.56.50:8080>
+Abrir en Windows: <http://192.168.56.50:8080>. Los servicios tardan unos 2 minutos en estar listos con 1 CPU, y la
+primera consulta es lenta. Si `--wait` termina con `unhealthy`, esperar un minuto y revisar con `docker compose ps`.
 
 Desde entonces, al encender las máquinas Festiva arranca sola, en cualquier orden.
 
@@ -150,6 +152,11 @@ Para devolverla:
 docker compose up -d --wait
 ```
 
+## Estado de las máquinas reales (2026-12-16)
+
+Se crearon en VirtualBox con Ubuntu 26.04.1 y se probaron **una por una**: IP fija, Redis, PostgreSQL con sus dos
+bases, y la pantalla del gateway abierta desde Windows. Falta probarlas las tres juntas.
+
 ## Resultados medidos en una simulación (2026-12-15)
 
 Se probó con tres máquinas simuladas: cada una con su propio Docker y su IP. Falta repetirlo en las reales.
@@ -172,4 +179,5 @@ Se probó con tres máquinas simuladas: cada una con su propio Docker y su IP. F
 | `no configuration file provided` | No se está en `~/festiva-platform/infra` |
 | El ping no responde | Revisar que el Adaptador 2 sea solo-anfitrión y que la máquina se haya reiniciado después del paso 5 |
 | La red de VirtualBox no es `192.168.56.x` | Agregar la correcta: `sudo RED=192.168.99 bash vm-configurar.sh datos` |
+| Todo va muy lento | VirtualBox comparte la virtualización de Windows con Docker Desktop y WSL. Usar 1 CPU por máquina y cerrar Docker Desktop |
 | Se cambió el código | En `festiva-servicios`: `git pull` y `docker compose up -d --build --wait` |
