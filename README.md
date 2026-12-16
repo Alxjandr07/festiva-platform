@@ -316,9 +316,15 @@ cliente `...006`. `-ExecutionPolicy Bypass` vale solo para esa ejecución; no ca
 
 ## Parte 6 · Pantalla, medición y guion
 
-La pantalla está en <http://localhost:8080>. Muestra de dónde vino cada dato (`HIT` o `MISS`), cuánto tardó y
-qué pieza falta cuando algo falla. **Repetir el último** envía otra vez el mismo pago para ver que no se cobra
-dos veces.
+La pantalla está en <http://localhost:8080> y tiene dos apartados:
+
+- **Cuentas**: clientes, saldo, facturas y pagos, con el origen de cada dato (`HIT` o `MISS`). **Repetir el
+  último** envía otra vez el mismo pago para ver que no se cobra dos veces.
+- **Actividad**: cada acción con su recorrido paso a paso, tiempos, claves de Redis y datos enviados y
+  recibidos. Se descarga para Excel. El registro se guarda en el navegador (últimas 200 acciones) y el
+  recorrido se reconstruye con lo que dice cada respuesta.
+
+Los banderines de arriba muestran el último estado observado de cada pieza, no una revisión continua.
 
 Para comparar Redis con PostgreSQL, desde `festiva-platform`:
 

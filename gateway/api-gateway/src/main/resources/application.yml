@@ -2,6 +2,12 @@ spring:
   application:
     name: api-gateway
 
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true           # el navegador comprueba siempre si la pantalla cambió
+
   data:
     redis:
       host: ${REDIS_HOST:localhost}

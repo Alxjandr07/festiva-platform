@@ -23,7 +23,8 @@ docker compose up -d --wait
 
 2. Abrir la pantalla, elegir a **Santiago Guamán Pérez** y esperar su estado de cuenta. La primera
    consulta después de encender es lenta, porque Java todavía está cargando.
-3. Esperar un minuto y medio sin tocar nada, para que el saldo salga de la caché.
+3. Abrir **Actividad** y pulsar **Borrar registro**, para empezar con la lista vacía. Volver a **Cuentas**.
+4. Esperar un minuto y medio sin tocar nada, para que el saldo salga de la caché.
 
 ## 1. Qué es cada pieza (1 min)
 
@@ -59,6 +60,9 @@ tabla `cliente`: se la pide a identity-service por HTTP.
 | Pulsar **Solo saldo** | `MISS`: vino de PostgreSQL |
 | Pulsarlo otra vez | `HIT`: vino de Redis, con menos tiempo |
 
+Pulsar **Ver qué pasó por dentro**: el recorrido muestra que con `HIT` no se usó PostgreSQL. En
+**Actividad**, elegir también la consulta anterior para comparar.
+
 **Explicar:** la copia del saldo dura 60 segundos. Si no está en Redis, el servicio lee la base y guarda
 la copia para el siguiente. Medición con 20 consultas: carpeta `demo/evidencias`, archivo `cache-…`.
 
@@ -66,15 +70,18 @@ la copia para el siguiente. Medición con 20 consultas: carpeta `demo/evidencias
 
 | Hacer | Debe verse |
 |---|---|
-| Pagar $20,00 de la factura que termina en 116 | El saldo baja $20,00 y llega con `MISS` |
+| Pulsar **Pagar** en la factura que termina en 116 y pagar $20,00 | El saldo baja $20,00 y llega con `MISS` |
 | Pulsar **Repetir el último** | El saldo no cambia: no se cobró dos veces |
+
+En **Actividad**, filtro **Pagos**, se ven los dos: uno *Pagado* y otro *Repetido*, con la misma clave.
 
 **Explicar:** al pagar se borra la copia de Redis; si no, se vería el saldo viejo. La repetición se
 reconoce porque lleva la misma clave (`Idempotency-Key`).
 
 ## 4. Desconectar piezas (4 min)
 
-Para cada una: apagar, probar en la pantalla, leer la columna **Pieza que falta** y volver a encender.
+Para cada una: apagar, probar en la pantalla, ver caer su banderín arriba y volver a encender. En
+**Actividad**, filtro **Con error**, el recorrido marca en rojo el punto donde se cortó.
 
 ### Cortar la comunicación con el microservicio de clientes
 
@@ -157,6 +164,8 @@ ponen varios.
 Cada pieza tarda hasta unos 15 segundos en recuperarse. Esperar antes de pasar a la siguiente.
 
 ## 5. Evidencia (1 min)
+
+En **Actividad**, pulsar **Descargar para Excel** para guardar todo lo que se hizo en la exposición.
 
 Abrir `demo/evidencias`: el resultado de las cinco fallas (`fallas-…`), la medición de la caché y las
 capturas.
