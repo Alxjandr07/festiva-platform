@@ -1,0 +1,17 @@
+# Secretos
+infra/.env
+.env
+
+# Java / Maven
+target/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
