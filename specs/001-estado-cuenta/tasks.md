@@ -93,19 +93,19 @@ caché y fallas entre servicios.
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Crear `services/payment-service/src/main/resources/db/migration/V1__crear_factura_y_pago.sql` con las reglas de data-model.md: `factura.id`, `factura.cliente_id`, `factura.numero`, `factura.concepto`, `factura.total_centavos`, `factura.moneda`, `factura.estado`, `factura.emitida_en`, `factura.vence_en`, `pago.id`, `pago.factura_id`, `pago.monto_centavos`, `pago.metodo`, `pago.clave_idempotencia`, `pago.pagado_en`
-- [ ] T022 [US2] Insertar facturas y pagos para los UUID de T013, con los casos de data-model.md, en `services/payment-service/src/main/resources/db/migration/V2__datos_prueba.sql`
-- [ ] T023 [P] [US2] Crear `Factura.java`, `EstadoFactura.java`, `FacturaRepository.java`, `FacturaRespuesta.java` y `SaldoRespuesta.java` en `PAY/factura/`
-- [ ] T024 [P] [US2] Crear `Pago.java`, `MetodoPago.java` y `PagoRepository.java` en `PAY/pago/`
-- [ ] T025 [P] [US2] Crear `CacheRedis.java` en `PAY/cache/`, con lectura tolerante a fallos
-- [ ] T026 [P] [US2] Crear `ErrorRespuesta.java` y `ManejadorErrores.java` en `PAY/error/`
-- [ ] T027 [US2] Implementar `FacturaService.java` en `PAY/factura/` con el cálculo de saldos en `long` (depende de T023 a T025)
-- [ ] T028 [US2] Implementar facturas y saldo en `PAY/factura/FacturaController.java` con `X-Cache` y `X-Tiempo-Ms` (depende de T026 y T027)
+- [x] T021 [US2] Crear `services/payment-service/src/main/resources/db/migration/V1__crear_factura_y_pago.sql` con las reglas de data-model.md: `factura.id`, `factura.cliente_id`, `factura.numero`, `factura.concepto`, `factura.total_centavos`, `factura.moneda`, `factura.estado`, `factura.emitida_en`, `factura.vence_en`, `pago.id`, `pago.factura_id`, `pago.monto_centavos`, `pago.metodo`, `pago.clave_idempotencia`, `pago.pagado_en`
+- [x] T022 [US2] Insertar facturas y pagos para los UUID de T013, con los casos de data-model.md, en `services/payment-service/src/main/resources/db/migration/V2__datos_prueba.sql`
+- [x] T023 [P] [US2] Crear `Factura.java`, `EstadoFactura.java`, `FacturaRepository.java`, `FacturaRespuesta.java` y `SaldoRespuesta.java` en `PAY/factura/`
+- [x] T024 [P] [US2] Crear `Pago.java`, `MetodoPago.java` y `PagoRepository.java` en `PAY/pago/`
+- [x] T025 [P] [US2] Crear `CacheRedis.java` en `PAY/cache/`, con lectura tolerante a fallos
+- [x] T026 [P] [US2] Crear `ErrorRespuesta.java` y `ManejadorErrores.java` en `PAY/error/`
+- [x] T027 [US2] Implementar `FacturaService.java` en `PAY/factura/` con el cálculo de saldos en `long` (depende de T023 a T025)
+- [x] T028 [US2] Implementar facturas y saldo en `PAY/factura/FacturaController.java` con `X-Cache` y `X-Tiempo-Ms` (depende de T026 y T027)
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Probar saldos con facturas parciales, pagadas, anuladas y sin facturas en `FacturaServiceTest.java`
-- [ ] T030 [US2] Comparar el saldo de todos los clientes con un cálculo SQL, probar con Redis y PostgreSQL apagados, y documentar los comandos en `README.md`
+- [x] T029 [P] [US2] Probar saldos con facturas parciales, pagadas, anuladas y sin facturas en `FacturaServiceTest.java`
+- [x] T030 [US2] Comparar el saldo de todos los clientes con un cálculo SQL, probar con Redis y PostgreSQL apagados, y documentar los comandos en `README.md`
 
 **Checkpoint**: clientes y facturas funcionan cada uno por su cuenta.
 

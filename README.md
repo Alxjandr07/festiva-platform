@@ -128,6 +128,50 @@ Con Docker Desktop encendido, desde `services\identity-service`:
 .\mvnw.cmd verify
 ```
 
+## Parte 3 · payment-service (facturas y saldo)
+
+Los montos van en centavos: `60000` son $600,00. Desde `festiva-platform\infra`:
+
+```powershell
+curl.exe -i "http://localhost:8085/api/v1/clientes/c0000000-0000-4000-8000-000000000001/facturas"
+```
+
+```powershell
+curl.exe -i "http://localhost:8085/api/v1/clientes/c0000000-0000-4000-8000-000000000001/saldo"
+```
+
+Esperado: `facturadoCentavos` 100000, `pagadoCentavos` 40000 y `saldoCentavos` 60000. La factura anulada
+de $300,00 aparece en la lista, pero no suma en el saldo.
+
+### Comprobar el saldo contra la base
+
+```powershell
+docker compose exec postgres psql -U postgres -d payment_db -c "select f.numero, f.estado, f.total_centavos, coalesce(sum(p.monto_centavos), 0) as pagado from factura f left join pago p on p.factura_id = f.id where f.cliente_id = 'c0000000-0000-4000-8000-000000000001' group by f.id"
+```
+
+### Apagar identity-service: facturas y saldo siguen
+
+```powershell
+docker compose stop identity-service
+```
+
+Repetir las dos consultas: siguen dando `200`, porque payment-service no necesita a identity-service para
+leer sus propias tablas. Para encenderlo:
+
+```powershell
+docker compose start identity-service
+```
+
+### Resultados medidos (2026-12-15)
+
+| Prueba | Resultado |
+|---|---|
+| Saldo de los 10 clientes contra SQL | Los 10 coinciden al centavo |
+| identity-service apagado | `200`, facturas y saldo siguen |
+| Redis apagado | `200` con `MISS` |
+| PostgreSQL apagado, dato en caché | `200` con `HIT` |
+| PostgreSQL apagado, dato sin caché | `503` en 2,0 s, `"pieza":"postgres"` |
+
 ## Problemas frecuentes
 
 | Problema | Solución |
