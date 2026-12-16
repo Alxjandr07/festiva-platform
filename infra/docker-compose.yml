@@ -1,6 +1,5 @@
 # Festiva · demo de estado de cuenta (clientes, facturas y saldo)
-# Parte 1: solo infraestructura (PostgreSQL y Redis).
-# Los servicios se agregan en las partes 2 a 5.
+# PostgreSQL, Redis y los microservicios. El gateway se agrega en la parte 5.
 name: festiva
 
 services:
@@ -32,6 +31,46 @@ services:
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "ping"]
       interval: 5s
+      retries: 10
+    networks: [festiva-net]
+
+  identity-service:
+    build: ../services/identity-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports: ["8081:8080"]                                # desde tu PC: localhost:8081
+    depends_on:                                         # solo cuenta al arrancar
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 5s
+      start_period: 60s
+      retries: 10
+    networks: [festiva-net]
+
+  payment-service:
+    build: ../services/payment-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports: ["8085:8080"]                                # desde tu PC: localhost:8085
+    depends_on:                                         # solo cuenta al arrancar
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 5s
+      start_period: 60s
       retries: 10
     networks: [festiva-net]
 

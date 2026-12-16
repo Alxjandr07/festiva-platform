@@ -48,13 +48,13 @@ caché y fallas entre servicios.
 
 **⚠️ CRITICAL**: ninguna historia empieza antes de terminar esta fase
 
-- [ ] T005 [P] Crear el proyecto Maven con `pom.xml` (Spring Boot 3.5.16), `mvnw`, `mvnw.cmd` y `IdentityApplication.java` en `services/identity-service/`
-- [ ] T006 [P] Crear el proyecto Maven con `pom.xml` (Spring Boot 3.5.16), `mvnw`, `mvnw.cmd` y `PaymentApplication.java` en `services/payment-service/`
-- [ ] T007 [P] Configurar base, Redis, UTC y tiempos de espera de research.md (decisiones 3 y 4) en `services/identity-service/src/main/resources/application.yml`
-- [ ] T008 [P] Configurar lo mismo para `payment_db` en `services/payment-service/src/main/resources/application.yml`
-- [ ] T009 [P] Crear `services/identity-service/Dockerfile` y `.dockerignore` en dos etapas
-- [ ] T010 [P] Crear `services/payment-service/Dockerfile` y `.dockerignore` en dos etapas
-- [ ] T011 Agregar ambos servicios con puertos 8081 y 8085, variables, salud `liveness` y `restart: unless-stopped` en `infra/docker-compose.yml` (depende de T005 a T010)
+- [x] T005 [P] Crear el proyecto Maven con `pom.xml` (Spring Boot 3.5.16), `mvnw`, `mvnw.cmd` y `IdentityApplication.java` en `services/identity-service/`
+- [x] T006 [P] Crear el proyecto Maven con `pom.xml` (Spring Boot 3.5.16), `mvnw`, `mvnw.cmd` y `PaymentApplication.java` en `services/payment-service/`
+- [x] T007 [P] Configurar base, Redis, UTC y tiempos de espera de research.md (decisiones 3 y 4) en `services/identity-service/src/main/resources/application.yml`
+- [x] T008 [P] Configurar lo mismo para `payment_db` en `services/payment-service/src/main/resources/application.yml`
+- [x] T009 [P] Crear `services/identity-service/Dockerfile` y `.dockerignore` en dos etapas
+- [x] T010 [P] Crear `services/payment-service/Dockerfile` y `.dockerignore` en dos etapas
+- [x] T011 Agregar ambos servicios con puertos 8081 y 8085, variables, salud `liveness` y `restart: unless-stopped` en `infra/docker-compose.yml` (depende de T005 a T010)
 
 **Checkpoint**: los cuatro contenedores en *healthy*.
 
@@ -68,18 +68,18 @@ caché y fallas entre servicios.
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Crear la tabla en `services/identity-service/src/main/resources/db/migration/V1__crear_cliente.sql` con las reglas de data-model.md: `cliente.id`, `cliente.nombres`, `cliente.apellidos`, `cliente.correo`, `cliente.telefono`, `cliente.ciudad`, `cliente.estado`, `cliente.creado_en`, `cliente.actualizado_en`
-- [ ] T013 [US1] Insertar unos 10 clientes con UUID fijos en `services/identity-service/src/main/resources/db/migration/V2__datos_prueba.sql`
-- [ ] T014 [P] [US1] Crear `Cliente.java`, `EstadoCliente.java`, `ClienteRepository.java` y `ClienteRespuesta.java` en `ID/cliente/`
-- [ ] T015 [P] [US1] Crear `CacheRedis.java` en `ID/cache/`: leer y guardar JSON con TTL, y tratar Redis caído como `MISS`
-- [ ] T016 [P] [US1] Crear `ErrorRespuesta.java` y `ManejadorErrores.java` en `ID/error/` con 400, 404 y 503 que nombra la `pieza`
-- [ ] T017 [US1] Implementar `ClienteService.java` en `ID/cliente/`, normalizando la ciudad y usando las claves de data-model.md (depende de T014 y T015)
-- [ ] T018 [US1] Implementar los dos GET en `ID/cliente/ClienteController.java` con `X-Cache` y `X-Tiempo-Ms`, según contracts/api.yaml (depende de T016 y T017)
+- [x] T012 [US1] Crear la tabla en `services/identity-service/src/main/resources/db/migration/V1__crear_cliente.sql` con las reglas de data-model.md: `cliente.id`, `cliente.nombres`, `cliente.apellidos`, `cliente.correo`, `cliente.telefono`, `cliente.ciudad`, `cliente.estado`, `cliente.creado_en`, `cliente.actualizado_en`
+- [x] T013 [US1] Insertar unos 10 clientes con UUID fijos en `services/identity-service/src/main/resources/db/migration/V2__datos_prueba.sql`
+- [x] T014 [P] [US1] Crear `Cliente.java`, `EstadoCliente.java`, `ClienteRepository.java` y `ClienteRespuesta.java` en `ID/cliente/`
+- [x] T015 [P] [US1] Crear `CacheRedis.java` en `ID/cache/`: leer y guardar JSON con TTL, y tratar Redis caído como `MISS`
+- [x] T016 [P] [US1] Crear `ErrorRespuesta.java` y `ManejadorErrores.java` en `ID/error/` con 400, 404 y 503 que nombra la `pieza`
+- [x] T017 [US1] Implementar `ClienteService.java` en `ID/cliente/`, normalizando la ciudad y usando las claves de data-model.md (depende de T014 y T015)
+- [x] T018 [US1] Implementar los dos GET en `ID/cliente/ClienteController.java` con `X-Cache` y `X-Tiempo-Ms`, según contracts/api.yaml (depende de T016 y T017)
 
 ### Tests for User Story 1
 
-- [ ] T019 [US1] Probar `MISS`, `HIT`, ciudad con espacios y mayúsculas, y 404 en `ClienteApiIT.java` con Testcontainers; confirmar que funciona con Docker 29
-- [ ] T020 [US1] Apagar Redis y PostgreSQL por separado, medir que cada respuesta tarde menos de 5 s y documentar los comandos en `README.md`
+- [x] T019 [US1] Probar `MISS`, `HIT`, ciudad con espacios y mayúsculas, y 404 en `ClienteApiIT.java` con Testcontainers; confirmar que funciona con Docker 29
+- [x] T020 [US1] Apagar Redis y PostgreSQL por separado, medir que cada respuesta tarde menos de 5 s y documentar los comandos en `README.md`
 
 **Checkpoint**: la Parte 2 funciona sola, incluidas sus dos fallas.
 

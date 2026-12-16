@@ -54,7 +54,7 @@ ANULADA: solo viene de los datos de prueba y no admite pagos
 
 | Clave | Servicio | TTL | Contenido |
 |---|---|---|---|
-| `cache:clientes:{ciudad}` | identity | 2 min | Lista; ciudad sin espacios laterales y en minúsculas; `_todas` sin filtro |
+| `cache:clientes:{ciudad}` | identity | 2 min | Lista; ciudad sin espacios laterales y en minúsculas; `_TODAS` sin filtro, en mayúsculas para no coincidir con una ciudad |
 | `cache:cliente:{id}` | identity | 10 min | Cliente |
 | `cache:facturas:{clienteId}` | payment | 5 min | Facturas con pagado y saldo |
 | `cache:saldo:{clienteId}` | payment | 1 min | Totales |

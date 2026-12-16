@@ -53,6 +53,81 @@ docker compose exec postgres psql -U identity_user -d payment_db -c "select 1"
 docker compose exec redis sh -c 'redis-cli -a $REDIS_PASSWORD --no-auth-warning ping'   # PONG
 ```
 
+## Parte 2 · identity-service (clientes)
+
+Comandos para PowerShell, desde `festiva-platform\infra`:
+
+```powershell
+docker compose up -d --build --wait
+```
+
+### Ver la caché
+
+Ejecutar dos veces seguidas. La primera trae `X-Cache: MISS` (PostgreSQL) y la segunda `X-Cache: HIT` (Redis):
+
+```powershell
+curl.exe -i "http://localhost:8081/api/v1/clientes/c0000000-0000-4000-8000-000000000001"
+```
+
+```powershell
+curl.exe -i "http://localhost:8081/api/v1/clientes?ciudad=Guayaquil"
+```
+
+La primera consulta después de encender el servicio tarda más, porque Java todavía está cargando.
+
+### Apagar Redis: todo sigue, pero sin caché
+
+```powershell
+docker compose stop redis
+```
+
+Repetir la consulta: responde `200`, siempre con `MISS`. Para encenderlo:
+
+```powershell
+docker compose start redis
+```
+
+En unos segundos (menos de un minuto) vuelve a aparecer `HIT`.
+
+### Apagar PostgreSQL: solo responde lo que está en caché
+
+Consultar primero el cliente `...001` para dejarlo en Redis y luego apagar la base:
+
+```powershell
+docker compose stop postgres
+```
+
+El cliente `...001` responde con `HIT`. Otro que no se haya consultado en los últimos 10 minutos da `503`:
+
+```powershell
+curl.exe -i "http://localhost:8081/api/v1/clientes/c0000000-0000-4000-8000-000000000002"
+```
+
+```json
+{"codigo":"PIEZA_NO_DISPONIBLE","mensaje":"La base de datos no está disponible","pieza":"postgres"}
+```
+
+```powershell
+docker compose start postgres
+```
+
+### Resultados medidos (2026-12-15)
+
+| Prueba | Resultado |
+|---|---|
+| Redis apagado | `200` con `MISS`, en menos de 20 ms |
+| PostgreSQL apagado, cliente en caché | `200` con `HIT`, en 12 ms |
+| PostgreSQL apagado, cliente sin caché | `503` en 2,0 s |
+| Recuperación al encender | Redis 11 s, PostgreSQL 8 s |
+
+### Pruebas automáticas
+
+Con Docker Desktop encendido, desde `services\identity-service`:
+
+```powershell
+.\mvnw.cmd verify
+```
+
 ## Problemas frecuentes
 
 | Problema | Solución |
