@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Festiva - Estado de cuenta
+  version: 1.0.0
+  description: Contrato visto desde el gateway. El dinero va en centavos enteros.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/clientes:
+    get:
+      summary: Lista clientes (identity-service)
+      parameters:
+        - {name: ciudad, in: query, required: false, schema: {type: string, maxLength: 60}}
+      responses:
+        "200":
+          description: Lista, vacía si no hay coincidencias
+          headers: &cabeceras
+            X-Cache: {$ref: "#/components/headers/X-Cache"}
+            X-Tiempo-Ms: {$ref: "#/components/headers/X-Tiempo-Ms"}
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/Cliente"}}
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+  /api/v1/clientes/{id}:
+    parameters: &clienteId
+      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: Muestra un cliente (identity-service)
+      responses:
+        "200":
+          description: Cliente
+          headers: *cabeceras
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Cliente"}
+        "400": {$ref: "#/components/responses/SolicitudIncorrecta"}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+  /api/v1/clientes/{id}/facturas:
+    parameters: *clienteId
+    get:
+      summary: Facturas de un cliente (payment-service)
+      responses:
+        "200":
+          description: Facturas, lista vacía si no tiene
+          headers: *cabeceras
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/Factura"}}
+        "400": {$ref: "#/components/responses/SolicitudIncorrecta"}
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+  /api/v1/clientes/{id}/saldo:
+    parameters: *clienteId
+    get:
+      summary: Saldo de un cliente (payment-service)
+      responses:
+        "200":
+          description: Totales, en cero si no tiene facturas
+          headers: *cabeceras
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Saldo"}
+        "400": {$ref: "#/components/responses/SolicitudIncorrecta"}
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+  /api/v1/clientes/{id}/estado-cuenta:
+    parameters: *clienteId
+    get:
+      summary: Cliente, facturas y saldo (payment-service, que llama a identity-service)
+      description: X-Cache es HIT solo si las tres partes vinieron de Redis.
+      responses:
+        "200":
+          description: Estado de cuenta
+          headers: *cabeceras
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/EstadoCuenta"}
+        "400": {$ref: "#/components/responses/SolicitudIncorrecta"}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+  /api/v1/pagos:
+    post:
+      summary: Registra un pago (payment-service)
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 1, maxLength: 64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/SolicitudPago"}
+      responses:
+        "201":
+          description: Pago registrado
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pago"}
+        "200":
+          description: Solicitud repetida, devuelve el pago original
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pago"}
+        "400": {$ref: "#/components/responses/SolicitudIncorrecta"}
+        "404": {$ref: "#/components/responses/NoEncontrado"}
+        "409":
+          description: La clave ya se usó con otros datos
+          content: &error
+            application/json:
+              schema: {$ref: "#/components/schemas/Error"}
+        "422":
+          description: Supera el saldo, o la factura está anulada o pagada
+          content: *error
+        "429": {$ref: "#/components/responses/DemasiadasSolicitudes"}
+        "503": {$ref: "#/components/responses/PiezaNoDisponible"}
+components:
+  headers:
+    X-Cache:
+      description: HIT si vino de Redis, MISS si vino de PostgreSQL
+      schema: {type: string, enum: [HIT, MISS]}
+    X-Tiempo-Ms:
+      description: Tiempo medido dentro del servicio, en milisegundos
+      schema: {type: number}
+  responses:
+    SolicitudIncorrecta: {description: Datos o cabecera inválidos, content: *error}
+    NoEncontrado: {description: No existe, content: *error}
+    DemasiadasSolicitudes: {description: Se superó el límite de peticiones}
+    PiezaNoDisponible: {description: Una pieza necesaria está apagada o no responde, content: *error}
+  schemas:
+    Cliente:
+      type: object
+      required: [id, nombres, apellidos, correo, ciudad, estado]
+      properties:
+        id: {type: string, format: uuid}
+        nombres: {type: string}
+        apellidos: {type: string}
+        correo: {type: string}
+        telefono: {type: string, nullable: true}
+        ciudad: {type: string}
+        estado: {type: string, enum: [ACTIVO, INACTIVO]}
+    Factura:
+      type: object
+      required: [id, numero, concepto, totalCentavos, pagadoCentavos, saldoCentavos, moneda, estado, emitidaEn, venceEn]
+      properties:
+        id: {type: string, format: uuid}
+        numero: {type: string, example: 001-001-000000123}
+        concepto: {type: string}
+        totalCentavos: {type: integer, format: int64}
+        pagadoCentavos: {type: integer, format: int64}
+        saldoCentavos: {type: integer, format: int64}
+        moneda: {type: string, enum: [USD]}
+        estado: {type: string, enum: [EMITIDA, PAGADA_PARCIAL, PAGADA, ANULADA]}
+        emitidaEn: {type: string, format: date}
+        venceEn: {type: string, format: date}
+    Saldo:
+      type: object
+      required: [clienteId, facturadoCentavos, pagadoCentavos, saldoCentavos, moneda]
+      properties:
+        clienteId: {type: string, format: uuid}
+        facturadoCentavos: {type: integer, format: int64}
+        pagadoCentavos: {type: integer, format: int64}
+        saldoCentavos: {type: integer, format: int64}
+        moneda: {type: string, enum: [USD]}
+    EstadoCuenta:
+      type: object
+      required: [cliente, facturas, saldo, origenes]
+      properties:
+        cliente: {$ref: "#/components/schemas/Cliente"}
+        facturas: {type: array, items: {$ref: "#/components/schemas/Factura"}}
+        saldo: {$ref: "#/components/schemas/Saldo"}
+        origenes:
+          type: object
+          description: Origen HIT o MISS de cada parte
+          properties:
+            cliente: {type: string, enum: [HIT, MISS]}
+            facturas: {type: string, enum: [HIT, MISS]}
+            saldo: {type: string, enum: [HIT, MISS]}
+    SolicitudPago:
+      type: object
+      required: [facturaId, montoCentavos, metodo]
+      properties:
+        facturaId: {type: string, format: uuid}
+        montoCentavos: {type: integer, format: int64, minimum: 1}
+        metodo: {type: string, enum: [TARJETA, TRANSFERENCIA, ALCANCIA]}
+    Pago:
+      type: object
+      required: [id, facturaId, montoCentavos, metodo, pagadoEn]
+      properties:
+        id: {type: string, format: uuid}
+        facturaId: {type: string, format: uuid}
+        montoCentavos: {type: integer, format: int64}
+        metodo: {type: string, enum: [TARJETA, TRANSFERENCIA, ALCANCIA]}
+        pagadoEn: {type: string, format: date-time}
+    Error:
+      type: object
+      required: [codigo, mensaje]
+      properties:
+        codigo: {type: string, example: PIEZA_NO_DISPONIBLE}
+        mensaje: {type: string, example: El servicio de clientes no está disponible}
+        pieza: {type: string, description: Solo en 503, enum: [identity-service, payment-service, postgres, redis]}
