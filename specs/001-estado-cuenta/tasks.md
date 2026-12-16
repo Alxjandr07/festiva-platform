@@ -166,13 +166,13 @@ caché y fallas entre servicios.
 
 ### Implementation for User Story 5
 
-- [ ] T044 [US5] Crear el proyecto Maven con Spring Cloud 2025.0.3, `GatewayApplication.java` y `Dockerfile` en `gateway/api-gateway/`
-- [ ] T045 [US5] Configurar rutas, respuesta máxima de 4 s y límite de 10 por segundo con picos de 20 en `gateway/api-gateway/src/main/resources/application.yml`; las rutas de facturas, saldo y estado de cuenta van antes que la de clientes
-- [ ] T046 [P] [US5] Crear `LimitePorIp.java` y `ManejadorErrores.java` en `GW/`, con 503 que nombra el servicio caído
-- [ ] T047 [US5] Agregar `api-gateway` con puerto 8080 en `infra/docker-compose.yml` (depende de T044 a T046)
-- [ ] T048 [US5] Comprobar las rutas de contracts/api.yaml por `localhost:8080`, el 429 y que sin Redis las consultas pasen sin demora; documentarlo en `README.md`
-- [ ] T049 [US5] Crear `demo/probar-fallas.ps1`: por cada pieza, preparar caché, apagar, consultar, medir, encender, medir la recuperación y guardar en `demo/evidencias/`; debe encender todo al final aunque algo falle
-- [ ] T050 [US5] Ejecutar `demo/probar-fallas.ps1` y corregir lo que no coincida con la tabla de fallas de spec.md
+- [x] T044 [US5] Crear el proyecto Maven con Spring Cloud 2025.0.3, `GatewayApplication.java` y `Dockerfile` en `gateway/api-gateway/`
+- [x] T045 [US5] Configurar rutas, respuesta máxima de 4 s y límite de 10 por segundo con picos de 20 en `gateway/api-gateway/src/main/resources/application.yml`; las rutas de facturas, saldo y estado de cuenta van antes que la de clientes
+- [x] T046 [P] [US5] Crear `LimitePorIp.java` y `ManejadorErrores.java` en `GW/`, con 503 que nombra el servicio caído
+- [x] T047 [US5] Agregar `api-gateway` con puerto 8080 en `infra/docker-compose.yml` (depende de T044 a T046)
+- [x] T048 [US5] Comprobar las rutas de contracts/api.yaml por `localhost:8080`, el 429 y que sin Redis las consultas pasen sin demora; documentarlo en `README.md`
+- [x] T049 [US5] Crear `demo/probar-fallas.ps1`: por cada pieza, preparar caché, apagar, consultar, medir, encender, medir la recuperación y guardar en `demo/evidencias/`; debe encender todo al final aunque algo falle
+- [x] T050 [US5] Ejecutar `demo/probar-fallas.ps1` y corregir lo que no coincida con la tabla de fallas de spec.md
 
 **Checkpoint**: hay evidencia de las cinco fallas, con errores en menos de 5 s y recuperación en menos de 60 s.
 

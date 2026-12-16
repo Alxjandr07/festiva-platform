@@ -1,5 +1,5 @@
 # Festiva · demo de estado de cuenta (clientes, facturas y saldo)
-# PostgreSQL, Redis y los microservicios. El gateway se agrega en la parte 5.
+# PostgreSQL, Redis, los dos microservicios y el gateway.
 name: festiva
 
 services:
@@ -68,6 +68,22 @@ services:
     depends_on:                                         # solo cuenta al arrancar
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 5s
+      start_period: 60s
+      retries: 10
+    networks: [festiva-net]
+
+  api-gateway:                                          # no espera a nadie: arranca aunque falte un servicio
+    build: ../gateway/api-gateway
+    restart: unless-stopped
+    environment:
+      IDENTITY_URL: http://identity-service:8080
+      PAYMENT_URL: http://payment-service:8080
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports: ["8080:8080"]                                # desde tu PC: localhost:8080
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/liveness"]
       interval: 5s

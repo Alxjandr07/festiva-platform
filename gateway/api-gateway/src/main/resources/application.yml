@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: api-gateway
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 500ms
+      timeout: 500ms
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000    # ms
+            response-timeout: 4s
+          default-filters:
+            # 10 solicitudes por segundo y por IP, con picos de 20. La cuenta se lleva en Redis.
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+                key-resolver: "#{@limitePorIp}"
+          # El id de cada ruta es el nombre del servicio: se usa en el error si está apagado.
+          routes:
+            - id: payment-service
+              uri: ${PAYMENT_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/clientes/*/facturas,/api/v1/clientes/*/saldo,/api/v1/clientes/*/estado-cuenta,/api/v1/pagos
+            - id: identity-service
+              uri: ${IDENTITY_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/clientes,/api/v1/clientes/*
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true

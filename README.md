@@ -242,6 +242,51 @@ docker compose down -v
 docker compose up -d --wait
 ```
 
+## Parte 5 · api-gateway y evidencia de fallas
+
+El gateway es la entrada única: todo lo anterior también responde por `localhost:8080`, sin saber en qué
+servicio está cada cosa.
+
+```powershell
+curl.exe -i "http://localhost:8080/api/v1/clientes/c0000000-0000-4000-8000-000000000008/estado-cuenta"
+```
+
+| Ruta | La atiende |
+|---|---|
+| `/api/v1/clientes` y `/api/v1/clientes/{id}` | identity-service |
+| `.../facturas`, `.../saldo`, `.../estado-cuenta` y `/api/v1/pagos` | payment-service |
+
+### Límite de peticiones
+
+Cada IP puede hacer 10 solicitudes por segundo, con picos de 20. Esto lanza 60 casi a la vez:
+
+```powershell
+curl.exe -s -Z --parallel-immediate -o NUL -w "%{http_code}\n" "http://localhost:8080/api/v1/clientes?n=[1-60]" | Group-Object -NoElement
+```
+
+Esperado: unas 20 con `200` y las demás con `429`. La cuenta se lleva en Redis; si Redis se apaga, el
+gateway deja pasar las consultas sin límite.
+
+### Probar las cinco fallas y guardar la evidencia
+
+Con todo encendido, desde `festiva-platform`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File demo\probar-fallas.ps1
+```
+
+Apaga una pieza por vez, compara cada función con lo esperado, la enciende, mide la recuperación y guarda
+el resultado en `demo/evidencias/`. Tarda alrededor de 2 minutos y registra unos pagos de 1 centavo del
+cliente `...006`. `-ExecutionPolicy Bypass` vale solo para esa ejecución; no cambia la configuración de Windows.
+
+| Pieza apagada | Deja de funcionar | Sigue funcionando |
+|---|---|---|
+| identity-service | Cliente, estado de cuenta | Facturas, saldo, pagos |
+| payment-service | Facturas, saldo, estado de cuenta, pagos | Cliente |
+| PostgreSQL | Pagos y lo que no esté en caché | Lo que esté en caché |
+| Redis | Pagos | Todas las consultas, sin caché |
+| api-gateway | Todo por `localhost:8080` | Los servicios, por 8081 y 8085 |
+
 ## Problemas frecuentes
 
 | Problema | Solución |
