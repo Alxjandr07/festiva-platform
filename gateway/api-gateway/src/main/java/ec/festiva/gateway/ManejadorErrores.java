@@ -54,7 +54,7 @@ public class ManejadorErrores implements ErrorWebExceptionHandler {
         log.warn("{} no responde: {}", ruta.getId(), e.toString());
         String nombre = ruta.getId().equals("identity-service") ? "clientes" : "facturación";
         return responder(solicitud, HttpStatus.SERVICE_UNAVAILABLE, "PIEZA_NO_DISPONIBLE",
-                "El servicio de " + nombre + " no está disponible", ruta.getId());
+                "No hay comunicación con el microservicio de " + nombre, ruta.getId());
     }
 
     private Mono<Void> responder(ServerWebExchange solicitud, HttpStatus estado, String codigo, String mensaje,

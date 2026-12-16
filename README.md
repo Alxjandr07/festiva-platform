@@ -215,7 +215,7 @@ docker compose stop identity-service
 ```
 
 ```json
-{"codigo":"PIEZA_NO_DISPONIBLE","mensaje":"El servicio de clientes no está disponible","pieza":"identity-service"}
+{"codigo":"PIEZA_NO_DISPONIBLE","mensaje":"No hay comunicación con el microservicio de clientes","pieza":"identity-service"}
 ```
 
 ```powershell

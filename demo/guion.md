@@ -3,6 +3,16 @@
 Duración: unos 10 minutos. Hace falta la pantalla en <http://localhost:8080> y una PowerShell abierta en
 `festiva-platform\infra`.
 
+## Qué pide el ingeniero y dónde se demuestra
+
+| Pide | Paso |
+|---|---|
+| Mostrar dónde está cada cosa | 1 |
+| Demostrar que funciona | 2 y 3 |
+| Cortar la comunicación con el microservicio y que falle | 4, «Cortar la comunicación» |
+| Un mensaje que diga que no hay comunicación | 4: sale en la pantalla, en rojo |
+| Ver la arquitectura aplicada | 1 y 4: falla una parte y el resto sigue |
+
 ## Antes de que llegue el ingeniero
 
 1. Abrir Docker Desktop y encender todo:
@@ -23,6 +33,21 @@ Navegador → api-gateway (8080) ─┬→ identity-service (clientes) ──→
                                        └→ identity-service, para el estado de cuenta
 Los dos servicios guardan copias en Redis.
 ```
+
+Mostrar que son cinco piezas separadas:
+
+```powershell
+docker compose ps
+```
+
+| Pieza | Dónde está | Qué hace |
+|---|---|---|
+| Gateway | `gateway/api-gateway` | Recibe todo y lo manda al servicio que toca |
+| Microservicio de clientes | `services/identity-service` | Tabla `cliente`, en `identity_db` |
+| Microservicio de facturación | `services/payment-service` | Tablas `factura` y `pago`, en `payment_db` |
+| Comunicación entre servicios | `services/payment-service`, clase `ClienteHttp` | Pide el cliente por HTTP |
+| Caché | clase `CacheRedis` de cada servicio | Guarda y borra las copias en Redis |
+| Conexión de todo | `infra/docker-compose.yml` | Define las cinco piezas y su red |
 
 **Explicar:** cada servicio es un programa aparte con su propia base. payment-service no puede leer la
 tabla `cliente`: se la pide a identity-service por HTTP.
@@ -51,18 +76,29 @@ reconoce porque lleva la misma clave (`Idempotency-Key`).
 
 Para cada una: apagar, probar en la pantalla, leer la columna **Pieza que falta** y volver a encender.
 
-### Sin identity-service
+### Cortar la comunicación con el microservicio de clientes
+
+Esto lo saca de la red, sin apagarlo:
 
 ```powershell
-docker compose stop identity-service
+docker network disconnect festiva_festiva-net festiva-identity-service-1
 ```
-
-Pulsar **Estado de cuenta**: falla y nombra a `identity-service`. Pulsar **Solo facturas** y **Solo
-saldo**: funcionan.
 
 ```powershell
-docker compose start identity-service
+docker compose ps
 ```
+
+`identity-service` sigue encendido. Pulsar **Estado de cuenta**: en unos 3 segundos o menos sale **«No hay
+comunicación con el microservicio de clientes»**. Pulsar **Solo facturas** y **Solo saldo**: funcionan.
+
+Para devolver la comunicación y encender lo que falte:
+
+```powershell
+docker compose up -d --wait
+```
+
+Pulsar **Estado de cuenta**: vuelve a funcionar. Con `docker compose stop identity-service` se ve lo mismo,
+pero apagándolo por completo.
 
 **Explicar:** se cayó una parte, no todo. Esa es la ventaja de separar los servicios. El estado de cuenta
 falla porque necesita a los dos.
@@ -142,7 +178,7 @@ capturas.
 |---|---|---|
 | Caché | | |
 | Pago | | |
-| Sin identity-service | | |
+| Comunicación cortada | | |
 | Sin Redis | | |
 | Sin PostgreSQL | | |
 | Sin gateway | | |

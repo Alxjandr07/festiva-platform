@@ -25,7 +25,7 @@ public class ClienteHttp {
 
     private static final Duration ESPERA_CONEXION = Duration.ofSeconds(1);
     private static final Duration ESPERA_RESPUESTA = Duration.ofSeconds(3);
-    private static final String SIN_SERVICIO = "El servicio de clientes no está disponible";
+    private static final String SIN_SERVICIO = "No hay comunicación con el microservicio de clientes";
 
     private final RestClient http;
 

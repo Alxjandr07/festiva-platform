@@ -97,7 +97,7 @@ El estudiante apaga una pieza, observa qué deja de funcionar y qué sigue, la e
 
 **Acceptance Scenarios**:
 
-1. **Given** el servicio de clientes apagado, **When** se consultan clientes o un estado de cuenta, **Then** se recibe un error que dice que el servicio de clientes no está disponible, mientras facturas y saldo siguen respondiendo.
+1. **Given** el servicio de clientes apagado, **When** se consultan clientes o un estado de cuenta, **Then** se recibe un error que dice que no hay comunicación con el microservicio de clientes, mientras facturas y saldo siguen respondiendo.
 2. **Given** el servicio de facturación apagado, **When** se consultan facturas, **Then** se recibe un error claro, mientras la consulta de clientes sigue respondiendo.
 3. **Given** el almacén principal apagado, **When** se pide un dato que aún tiene copia rápida, **Then** se responde con esa copia; **y When** se pide uno sin copia, **Then** se recibe un error claro.
 4. **Given** la copia rápida apagada, **When** se consultan clientes, facturas, saldo o estado de cuenta, **Then** responden desde el almacén principal; **y When** se intenta un pago, **Then** se rechaza con un error claro y nada cambia.

@@ -198,5 +198,5 @@ components:
       required: [codigo, mensaje]
       properties:
         codigo: {type: string, example: PIEZA_NO_DISPONIBLE}
-        mensaje: {type: string, example: El servicio de clientes no está disponible}
+        mensaje: {type: string, example: No hay comunicación con el microservicio de clientes}
         pieza: {type: string, description: Solo en 503, enum: [identity-service, payment-service, postgres, redis]}
