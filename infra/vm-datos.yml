@@ -1,0 +1,12 @@
+# Máquina virtual "datos": solo PostgreSQL. Se elige con COMPOSE_FILE en infra/.env.
+name: festiva
+
+services:
+  postgres:
+    extends: {file: docker-compose.yml, service: postgres}
+
+networks:
+  festiva-net:
+
+volumes:
+  pgdata:

@@ -42,6 +42,9 @@ Para apagar sin borrar los datos:
 docker compose stop
 ```
 
+También se puede repartir en tres máquinas virtuales (datos, caché y servicios), con el mismo código:
+[`docs/maquinas-virtuales.md`](docs/maquinas-virtuales.md).
+
 ## Parte 1 · Levantar la infraestructura
 
 ```bash
@@ -351,6 +354,8 @@ festiva-platform/
 ├── docs/alcance.md             definición del apartado
 ├── infra/
 │   ├── docker-compose.yml      las cinco piezas
+│   ├── vm-*.yml                qué corre en cada máquina virtual
+│   ├── vm-configurar.sh        nombre, IP y papel de cada máquina virtual
 │   ├── .env.example            variables sin valores reales
 │   └── postgres/init/
 │       └── 01-crear-bases.sh   crea identity_db y payment_db con su usuario

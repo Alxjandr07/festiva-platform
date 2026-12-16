@@ -1,0 +1,28 @@
+# Máquina virtual "servicios": el gateway y los dos microservicios. Se elige con COMPOSE_FILE en infra/.env.
+# PostgreSQL y Redis están en otras máquinas: se buscan por su IP y no se espera a que arranquen.
+name: festiva
+
+services:
+  identity-service:
+    extends: {file: docker-compose.yml, service: identity-service}
+    depends_on: !reset []
+    environment:
+      DB_HOST: ${IP_DATOS:?Falta IP_DATOS en infra/.env}
+      DB_PORT: 5433
+      REDIS_HOST: ${IP_CACHE:?Falta IP_CACHE en infra/.env}
+
+  payment-service:
+    extends: {file: docker-compose.yml, service: payment-service}
+    depends_on: !reset []
+    environment:
+      DB_HOST: ${IP_DATOS}
+      DB_PORT: 5433
+      REDIS_HOST: ${IP_CACHE}
+
+  api-gateway:
+    extends: {file: docker-compose.yml, service: api-gateway}
+    environment:
+      REDIS_HOST: ${IP_CACHE}
+
+networks:
+  festiva-net:

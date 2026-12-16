@@ -19,6 +19,7 @@
 - Java 21 + Spring Boot 3 (Maven con `mvnw`), Spring Data JPA, Flyway, Spring Data Redis (RedisTemplate).
 - PostgreSQL 16 (una base por servicio en el mismo contenedor), Redis 7, Spring Cloud Gateway.
 - Docker Compose en `infra/docker-compose.yml` (nombre de proyecto `festiva`, red `festiva-net`).
+- Versión opcional en tres máquinas virtuales con VirtualBox: `infra/vm-*.yml` y `docs/maquinas-virtuales.md`.
 
 ## Convenciones (no cambiar)
 - Ids UUID; dinero en centavos (BIGINT) + moneda `USD`; fechas en UTC.

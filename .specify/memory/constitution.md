@@ -85,7 +85,8 @@ como base para construir después el sistema completo.
 - **Datos**: PostgreSQL 16 con migraciones Flyway, y Redis 7.
 - **Entrada**: Spring Cloud Gateway, con límite de peticiones en Redis.
 - **Ejecución**: Docker Compose en `infra/docker-compose.yml`, proyecto `festiva` y red
-  `festiva-net`.
+  `festiva-net`. Los archivos `infra/vm-*.yml` reparten las mismas piezas en máquinas virtuales y
+  NO DEBEN cambiar su comportamiento.
 - **Formatos**: ids UUID, fechas y horas en UTC, y número de factura con formato SRI
   `001-001-000000123`.
 - **Estados**: los valores permitidos DEBEN validarse con `CHECK` en la base.
@@ -115,4 +116,4 @@ El stack y estas convenciones NO DEBEN cambiar sin el acuerdo del equipo.
 - **Cumplimiento**: se revisa al aprobar cada plan y al cerrar cada parte.
 - `CLAUDE.md` es la guía de trabajo diario para el asistente de código.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16

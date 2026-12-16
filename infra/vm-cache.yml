@@ -1,0 +1,9 @@
+# Máquina virtual "cache": solo Redis. Se elige con COMPOSE_FILE en infra/.env.
+name: festiva
+
+services:
+  redis:
+    extends: {file: docker-compose.yml, service: redis}
+
+networks:
+  festiva-net:
