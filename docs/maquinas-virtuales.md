@@ -119,6 +119,20 @@ primera consulta es lenta. Si `--wait` termina con `unhealthy`, esperar un minut
 
 Desde entonces, al encender las máquinas Festiva arranca sola, en cualquier orden.
 
+### Encender y apagar las tres desde Windows
+
+Desde `festiva-platform`. El primero espera a que los servicios respondan y abre la página; suele tardar unos 5 minutos:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\vm.ps1 encender
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra\vm.ps1 apagar
+```
+
+Si se abre la página antes de tiempo, muestra que no hay comunicación con los microservicios: todavía están arrancando.
+
 ## 7. Demostrar las fallas
 
 Cortar la red de una máquina es como quitarle el cable: sigue encendida, pero nadie puede hablarle. En la
@@ -146,20 +160,30 @@ docker network disconnect festiva_festiva-net festiva-identity-service-1
 ```
 
 Estado de cuenta muestra «No hay comunicación con el microservicio de clientes»; facturas y saldo siguen.
-Para devolverla:
+Para devolverla sin reiniciar el servicio:
 
 ```bash
-docker compose up -d --wait
+docker network connect --alias identity-service festiva_festiva-net festiva-identity-service-1
 ```
 
-## Estado de las máquinas reales (2026-12-16)
+`docker compose up -d` también la devuelve, pero reinicia el servicio y aquí tarda más de un minuto y medio.
 
-Se crearon en VirtualBox con Ubuntu 26.04.1 y se probaron **una por una**: IP fija, Redis, PostgreSQL con sus dos
-bases, y la pantalla del gateway abierta desde Windows. Falta probarlas las tres juntas.
+## Resultados medidos en las máquinas reales (2026-12-16)
+
+VirtualBox 7.2 con Ubuntu 26.04.1 y 1 CPU por máquina, las tres encendidas a la vez.
+
+| Prueba | Resultado |
+|---|---|
+| Arranque de los microservicios | Unos 3 minutos; las primeras consultas pueden fallar por tiempo |
+| Consultas en caché, ya caliente | `200` en menos de 0,5 s |
+| Pago y su repetición | `201` y luego `200`, sin cobrar dos veces |
+| Caché sin red | Consultas `200` en 1,1 a 2,3 s; pago `503` en 1,5 s o menos; se recuperó en 15 s |
+| Datos sin red | En caché `200`; lo demás `503` en 2,2 s; se recuperó en 8 s |
+| Solo clientes sin comunicación | Estado de cuenta `503` en 3,1 s; facturas y saldo `200` |
 
 ## Resultados medidos en una simulación (2026-12-15)
 
-Se probó con tres máquinas simuladas: cada una con su propio Docker y su IP. Falta repetirlo en las reales.
+Se probó con tres máquinas simuladas: cada una con su propio Docker y su IP.
 
 | Prueba | Resultado |
 |---|---|

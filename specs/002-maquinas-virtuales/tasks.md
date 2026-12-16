@@ -5,4 +5,4 @@
 - [x] T003 [US3] Simular tres máquinas y probar consultas, pagos y cortes de red; corregir tiempos si hace falta
 - [x] T004 [US1] Repetir `demo/probar-fallas.ps1` en la versión con Docker
 - [x] T005 [US2] Escribir `docs/maquinas-virtuales.md` y enlazarla en `README.md`
-- [ ] T006 [US2] Crear las tres máquinas reales y recorrer la guía completa
+- [x] T006 [US2] Crear las tres máquinas reales y recorrer la guía completa
